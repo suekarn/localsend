@@ -1,3 +1,4 @@
+import 'package:localsend_app/widget/friendly_ui.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
 import 'package:localsend_app/gen/strings.g.dart';
@@ -63,76 +64,64 @@ class _ReceiveTabState extends State<ReceiveTab> {
 
     return Stack(
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
-            child: Padding(
-              padding: const EdgeInsets.all(30),
-              child: ColumnListView(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        InitialFadeTransition(
-                          duration: const Duration(milliseconds: 300),
-                          delay: const Duration(milliseconds: 200),
-                          child: Consumer(
-                            builder: (context, ref) {
-                              final animations = ref.watch(animationProvider);
-                              final activeTab = ref.watch(homePageControllerProvider.select((state) => state.currentTab));
-                              return RotatingWidget(
-                                duration: const Duration(seconds: 15),
-                                spinning: serverState != null && animations && activeTab == HomeTab.receive,
-                                child: const LocalSendLogo(withText: false),
-                              );
-                            },
-                          ),
-                        ),
-                        FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Text(serverState?.alias ?? alias, style: const TextStyle(fontSize: 48)),
-                        ),
-                        InitialFadeTransition(
-                          duration: const Duration(milliseconds: 300),
-                          delay: const Duration(milliseconds: 500),
-                          child: Text(
-                            serverState == null ? t.general.offline : localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
-                            style: const TextStyle(fontSize: 24),
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Center(
-                      child: OutlinedButton.icon(
+        ListView(
+          padding: const EdgeInsets.only(bottom: 20),
+          children: [
+            const FriendlyHeader(subtitle: 'Kirim & terima file dengan mudah', icon: Icons.phone_android),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: ResponsiveListView.defaultMaxWidth),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FriendlyCard(
+                        color: serverState == null ? const Color(0xFFFFE0E0) : const Color(0xFFCFF5E4),
+                        accent: serverState == null ? Colors.red : friendlyTeal,
+                        icon: serverState == null ? Icons.wifi_off : Icons.check_circle,
+                        title: serverState == null ? t.general.offline : 'Siap Menerima',
+                        subtitle: serverState == null ? 'Server belum aktif' : 'Perangkat Anda terlihat oleh perangkat sekitar',
+                      ),
+                      const SizedBox(height: 14),
+                      FriendlyCard(
+                        color: Colors.white,
+                        accent: friendlyTeal,
+                        icon: Icons.smartphone,
+                        title: serverState?.alias ?? alias,
+                        subtitle: localIps.map((ip) => '#${ip.visualId}').toSet().join(' '),
+                      ),
+                      const SizedBox(height: 18),
+                      FilledButton.tonalIcon(
                         onPressed: () async {
                           await context.global.dispatchAsync(NavigateAction.push(const WebSharePage()));
                         },
-                        icon: Icon(Icons.language),
+                        icon: const Icon(Icons.language),
                         label: Text(t.receiveTab.link),
                       ),
-                    ),
+                    ],
                   ),
-                  const SizedBox(height: 15),
-                ],
+                ),
               ),
             ),
-          ),
+          ],
         ),
         _InfoBox(
           serverState: serverState,
           localIps: localIps,
           showAdvanced: _showAdvanced,
         ),
-        _CornerButtons(
-          showAdvanced: _showAdvanced,
-          showHistoryButton: _showHistoryButton,
-          toggleAdvanced: _toggleAdvanced,
+        SafeArea(
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: _showAdvanced ? friendlyTeal : Colors.white)),
+            ),
+            child: _CornerButtons(
+              showAdvanced: _showAdvanced,
+              showHistoryButton: _showHistoryButton,
+              toggleAdvanced: _toggleAdvanced,
+            ),
+          ),
         ),
       ],
     );

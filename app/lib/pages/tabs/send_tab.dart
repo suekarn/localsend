@@ -1,3 +1,4 @@
+import 'package:localsend_app/widget/friendly_ui.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:localsend_app/config/theme.dart';
@@ -54,7 +55,8 @@ class SendTab extends StatelessWidget {
         return ResponsiveListView(
           padding: EdgeInsets.zero,
           children: [
-            const SizedBox(height: 20),
+            const FriendlyHeader(subtitle: 'Pilih yang akan dikirim', icon: Icons.send),
+            const SizedBox(height: 12),
             if (vm.selectedFiles.isEmpty) ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: _horizontalPadding),
@@ -63,24 +65,23 @@ class SendTab extends StatelessWidget {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
-              ResponsiveWrapView(
-                outerHorizontalPadding: 15,
-                outerVerticalPadding: 10,
-                childPadding: 10,
-                minChildWidth: buttonWidth,
-                children: pickerOptions.map((option) {
-                  return BigButton(
-                    icon: option.icon,
-                    label: option.label,
-                    filled: false,
-                    onTap: () async => ref.global.dispatchAsync(
-                      PickFileAction(
-                        option: option,
-                        context: context,
-                      ),
+              GridView(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.all(15),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 220, mainAxisExtent: 130, crossAxisSpacing: 12, mainAxisSpacing: 12),
+                children: [
+                  for (final (i, option) in pickerOptions.indexed)
+                    FriendlyCard(
+                      vertical: true,
+                      color: const [Color(0xFFD6E9FF), Color(0xFFEBE0FF), Color(0xFFFFE8CC), Color(0xFFDDF6D8), Color(0xFFE2DEFF), Color(0xFFFFD9E0)][i % 6],
+                      accent: const [Color(0xFF1E6FE0), Color(0xFF7A45D1), Color(0xFFF57C00), Color(0xFF12875A), Color(0xFF6A5AE0), Color(0xFFE53958)][i % 6],
+                      icon: option.icon,
+                      title: option.label,
+                      subtitle: 'Ketuk untuk pilih',
+                      onTap: () async => ref.global.dispatchAsync(PickFileAction(option: option, context: context)),
                     ),
-                  );
-                }).toList(),
+                ],
               ),
             ] else ...[
               Card(
