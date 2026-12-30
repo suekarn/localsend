@@ -1,0 +1,46 @@
+name: Build APK arm32
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Remove proprietary dependencies
+        run: sh support/scripts/remove_proprietary_dependencies.sh
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE_BASE64 }}
+          PASS: ${{ secrets.KEYSTORE_PASSWORD }}
+        run: |
+          echo "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/upload.jks"
+          printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=upload\nstoreFile=%s\n' "$PASS" "$PASS" "$RUNNER_TEMP/upload.jks" > app/android/key.properties
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.9'
+
+      - name: Install Rust target
+        run: |
+          rustup show
+          rustup target add armv7-linux-androideabi
+
+      - name: Build APK
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm --split-per-abi
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: localsend-arm32v7
+          path: app/build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk
