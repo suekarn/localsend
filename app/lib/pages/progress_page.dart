@@ -437,9 +437,13 @@ class _ProgressPageState extends State<ProgressPage> with Refena {
                           ),
                         ),
                         if (checkPlatform([TargetPlatform.android]) && filePath != null && fileStatus == FileStatus.finished)
-                          TextButton(
-                            onPressed: () async => openFile(context, file.fileType, filePath!),
-                            child: const Text('Open'),
+                          Padding(
+                            padding: const EdgeInsets.only(left: 8),
+                            child: FilledButton.tonalIcon(
+                              onPressed: () async => openFile(context, file.fileType, filePath!),
+                              icon: const Icon(Icons.open_in_new),
+                              label: const Text('Buka'),
+                            ),
                           ),
                         if (sendSession != null && fileStatus == FileStatus.failed)
                           IconButton(
